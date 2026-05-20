@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Output - Clientes</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+</head>
+<body class="grey lighten-4">
+  <nav class="blue darken-2">
+    <div class="nav-wrapper container">
+      <a href="/" class="brand-logo">Clientes</a>
+      <ul id="nav-mobile" class="right hide-on-med-and-down">
+        <li><a href="/">Cadastro</a></li>
+        <li><a href="/output">Output</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container section">
+    <div class="row">
+      <div class="col s12">
+        <div class="card">
+          <div class="card-content">
+            <span class="card-title">Exportar Dados</span>
+            <p class="grey-text">Clique no botão abaixo para baixar os dados como arquivo CSV.</p>
+            <button class="btn blue darken-2 waves-effect waves-light" onclick="downloadCSV()">
+              <i class="material-icons left">file_download</i>
+              Baixar CSV
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col s12">
+        <div class="card">
+          <div class="card-content">
+            <span class="card-title">Prévia dos Dados</span>
+            <table class="highlight responsive-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nome</th>
+                  <th>CPF</th>
+                  <th>Data Nascimento</th>
+                  <th>Endereço</th>
+                  <th>Cidade</th>
+                  <th>UF</th>
+                </tr>
+              </thead>
+              <tbody id="outputTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script>
+    const clientes = [
+      { serial: 1, nome: 'Ana Paula Souza',     cpf: '123.456.789-00', data_nascimento: '1990-05-14', endereco: 'Rua das Flores, 123',      cidade: 'São Paulo',      uf: 'SP' },
+      { serial: 2, nome: 'Carlos Eduardo Lima',  cpf: '987.654.321-00', data_nascimento: '1985-11-30', endereco: 'Av. Brasil, 456',           cidade: 'Rio de Janeiro', uf: 'RJ' },
+      { serial: 3, nome: 'Fernanda Oliveira',    cpf: '111.222.333-44', data_nascimento: '1993-03-22', endereco: 'Rua XV de Novembro, 789',   cidade: 'Curitiba',       uf: 'PR' },
+      { serial: 4, nome: 'Roberto Santos',       cpf: '555.666.777-88', data_nascimento: '1978-08-10', endereco: 'Rua da Liberdade, 321',     cidade: 'Belo Horizonte', uf: 'MG' },
+      { serial: 5, nome: 'Juliana Costa',        cpf: '999.888.777-66', data_nascimento: '2000-01-05', endereco: 'Av. Paulista, 1000',        cidade: 'São Paulo',      uf: 'SP' }
+    ];
+
+    // Populate table on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const tbody = document.getElementById('outputTable');
+      clientes.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${c.serial}</td>
+          <td>${c.nome}</td>
+          <td>${c.cpf}</td>
+          <td>${formatarData(c.data_nascimento)}</td>
+          <td>${c.endereco}</td>
+          <td>${c.cidade}</td>
+          <td>${c.uf}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    });
+
+    function formatarData(data) {
+      if (!data) return '-';
+      const [year, month, day] = data.split('-');
+      return `${day}/${month}/${year}`;
+    }
+
+    function downloadCSV() {
+      const headers = ['serial', 'nome', 'cpf', 'data_nascimento', 'endereco', 'cidade', 'uf'];
+      const csvRows = [
+        headers.join(','),
+        ...clientes.map(c =>
+          headers.map(h => {
+            let val = c[h] ?? '';
+            // Wrap in quotes if value contains comma or quote
+            if (String(val).includes(',') || String(val).includes('"')) {
+              val = `"${String(val).replace(/"/g, '""')}"`;
+            }
+            return val;
+          }).join(',')
+        )
+      ];
+
+      // BOM + CSV content for Excel UTF-8 compatibility
+      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url  = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href     = url;
+      link.download = 'clientes_output.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+
+      M.toast({ html: '<i class="material-icons left">check_circle</i>Download iniciado!' });
+    }
+  </script>
+</body>
+</html>
